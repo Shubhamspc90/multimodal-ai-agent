@@ -1,17 +1,23 @@
 """Local Faster-Whisper speech-to-text provider."""
 
+from __future__ import annotations
+
 from functools import lru_cache
 from io import BytesIO
-
-from faster_whisper import WhisperModel
+from typing import TYPE_CHECKING
 
 from backend.app.core.config import settings
 from backend.app.services.speech_to_text import TranscriptionResult
+
+if TYPE_CHECKING:
+    from faster_whisper import WhisperModel
 
 
 @lru_cache(maxsize=1)
 def _get_whisper_model() -> WhisperModel:
     """Load and cache the configured Whisper model."""
+
+    from faster_whisper import WhisperModel
 
     return WhisperModel(
         settings.whisper_model,
