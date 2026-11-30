@@ -12,6 +12,16 @@ services:
         value: production
       - key: APP_LOG_LEVEL
         value: INFO
+      - key: APP_ENABLE_DOCUMENTS
+        value: "false"
+      - key: APP_ENABLE_AUDIO
+        value: "false"
+      - key: VITE_ENABLE_DOCUMENTS
+        value: "false"
+      - key: VITE_ENABLE_AUDIO
+        value: "false"
+      - key: VITE_ENABLE_CHAT_VOICE
+        value: "false"
       - key: WHISPER_MODEL
         value: tiny
       - key: WHISPER_DEVICE

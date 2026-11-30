@@ -117,6 +117,11 @@ type AudioTranscriptionResponse = {
   duration_seconds: number;
 };
 
+const ENABLE_DOCUMENTS = import.meta.env.VITE_ENABLE_DOCUMENTS !== "false";
+const ENABLE_AUDIO = import.meta.env.VITE_ENABLE_AUDIO !== "false";
+const ENABLE_CHAT_VOICE = import.meta.env.VITE_ENABLE_CHAT_VOICE !== "false";
+const TEMPORARILY_UNAVAILABLE_MESSAGE = "This feature is temporarily unavailable.";
+
 const MAX_AUDIO_SIZE_BYTES = 10 * 1024 * 1024;
 const SUPPORTED_AUDIO_TYPES = [
   "audio/wav",
@@ -1145,6 +1150,11 @@ function App() {
     async (action: DocumentAction) => {
       if (documentAction !== null) return;
 
+      if (!ENABLE_DOCUMENTS) {
+        setDocumentError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+        return;
+      }
+
       if (!selectedDocument) {
         setDocumentError("Please select a PDF or TXT document first.");
         return;
@@ -1287,6 +1297,11 @@ function App() {
   const handleAudioTranscription = useCallback(async () => {
     if (isTranscribingAudio) return;
 
+    if (!ENABLE_AUDIO) {
+      setAudioError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+      return;
+    }
+
     if (!selectedAudio) {
       setAudioError("Please select a WAV audio file first.");
       return;
@@ -1427,6 +1442,11 @@ function App() {
       isLoadingConversation ||
       isCreatingConversation
     ) {
+      return;
+    }
+
+    if (!ENABLE_CHAT_VOICE) {
+      setVoiceError(TEMPORARILY_UNAVAILABLE_MESSAGE);
       return;
     }
 
@@ -1719,6 +1739,11 @@ function App() {
 
   const handleAudioMetadataPreview = useCallback(async () => {
     if (isPreviewingAudio || isTranscribingAudio) return;
+
+    if (!ENABLE_AUDIO) {
+      setAudioMetadataError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+      return;
+    }
 
     if (!selectedAudio) {
       setAudioMetadataError("Please select a WAV audio file first.");
@@ -2759,6 +2784,15 @@ function App() {
                           accept=".pdf,.txt,application/pdf,text/plain"
                           onChange={(event) => {
                             const file = event.target.files?.[0] ?? null;
+
+                            if (!ENABLE_DOCUMENTS) {
+                              setSelectedDocument(null);
+                              setDocumentResult(null);
+                              setDocumentError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+                              event.target.value = "";
+                              return;
+                            }
+
                             setSelectedDocument(file);
                             setDocumentResult(null);
                             setDocumentError("");
@@ -3035,6 +3069,16 @@ function App() {
                           onChange={(event) => {
                             const file = event.target.files?.[0] ?? null;
 
+                            if (!ENABLE_AUDIO) {
+                              setSelectedAudio(null);
+                              setAudioResult(null);
+                              setAudioError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+                              setAudioMetadata(null);
+                              setAudioMetadataError(TEMPORARILY_UNAVAILABLE_MESSAGE);
+                              event.target.value = "";
+                              return;
+                            }
+
                             setSelectedAudio(file);
                             setAudioResult(null);
                             setAudioError("");
@@ -3052,7 +3096,7 @@ function App() {
                           type="button"
                           onClick={() => void handleAudioMetadataPreview()}
                           disabled={
-                            !selectedAudio ||
+                            (ENABLE_AUDIO && !selectedAudio) ||
                             isPreviewingAudio ||
                             isTranscribingAudio
                           }
@@ -3065,7 +3109,7 @@ function App() {
                           disabled={
                             isTranscribingAudio ||
                             isPreviewingAudio ||
-                            !selectedAudio
+                            (ENABLE_AUDIO && !selectedAudio)
                           }
                         >
                           {isTranscribingAudio ? "Transcribing..." : "Transcribe audio"}
