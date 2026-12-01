@@ -1,0 +1,59 @@
+services:
+  - type: web
+    name: multimodal-ai-agent
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements-render.txt && cd frontend && npm ci && npm run build
+    startCommand: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_APP_ENVIRONMENT
+        value: production
+      - key: APP_LOG_LEVEL
+        value: INFO
+      - key: APP_ENABLE_DOCUMENTS
+        value: "false"
+      - key: APP_ENABLE_AUDIO
+        value: "false"
+      - key: VITE_ENABLE_DOCUMENTS
+        value: "false"
+      - key: VITE_ENABLE_AUDIO
+        value: "false"
+      - key: VITE_ENABLE_CHAT_VOICE
+        value: "false"
+      - key: WHISPER_MODEL
+        value: tiny
+      - key: WHISPER_DEVICE
+        value: cpu
+      - key: WHISPER_COMPUTE_TYPE
+        value: int8
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: multimodal-ai-agent-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: multimodal-ai-agent-db
+          property: port
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: multimodal-ai-agent-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: multimodal-ai-agent-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: multimodal-ai-agent-db
+          property: password
+      - key: OLLAMA_API_KEY
+        sync: false
+
+databases:
+  - name: multimodal-ai-agent-db
+    databaseName: multimodal_ai_agent
+    user: multimodal_ai_agent_user
+    plan: free
+    region: singapore

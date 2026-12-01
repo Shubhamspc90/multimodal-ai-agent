@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     app_environment: str = "development"
     log_level: str = "INFO"
 
+    # Optional workspace controls; enabled by default for local development.
+    enable_documents: bool = True
+    enable_audio: bool = True
+
     # Read credentials and model configuration from environment variables.
     ollama_api_key: SecretStr | None = Field(
         default=None,

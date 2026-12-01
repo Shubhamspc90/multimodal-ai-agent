@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from backend.app.core.memory_diagnostics import log_process_memory
+
 
 class EmbeddingService:
     """Convert text into vector embeddings."""
@@ -21,9 +23,13 @@ class EmbeddingService:
     def _get_model(self) -> Any:
         """Load the embedding model only when it is first needed."""
         if self._model is None:
+            log_process_memory("embedding_model_load_started")
+
             from sentence_transformers import SentenceTransformer
 
             self._model = SentenceTransformer(self._model_name)
+
+            log_process_memory("embedding_model_load_completed")
 
         return self._model
 
@@ -36,11 +42,16 @@ class EmbeddingService:
             raise ValueError("Every text must be a non-empty string.")
 
         model = self._get_model()
+
+        log_process_memory("embedding_generation_started")
+
         vectors = model.encode(
             texts,
             convert_to_numpy=True,
             normalize_embeddings=True,
         )
+
+        log_process_memory("embedding_generation_completed")
 
         if vectors.ndim != 2 or vectors.shape != (
             len(texts),

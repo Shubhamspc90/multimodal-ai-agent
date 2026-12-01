@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.app.api.dependencies import CsrfProtection, CurrentUser
 from backend.app.api.routes.text import get_agent_service
+from backend.app.core.memory_diagnostics import log_process_memory
 from backend.app.schemas.a2ui import validate_a2ui_message_batch
 from backend.app.schemas.agent import AgentRequest
 from backend.app.schemas.chat_history import (
@@ -371,12 +372,14 @@ async def send_conversation_message(
     ]
 
     try:
+        log_process_memory("ltm_retrieval_started")
         retriever = get_long_term_memory_retriever()
         memories = await run_in_threadpool(
             retriever.retrieve_memories,
             user_id,
             request.message,
         )
+        log_process_memory("ltm_retrieval_completed")
 
         if memories:
             memory_references = [
@@ -404,6 +407,7 @@ async def send_conversation_message(
             context = [memory_context, *context]
 
     except Exception:
+        log_process_memory("ltm_retrieval_failed")
         logger.warning(
             "Long-term memory retrieval failed; continuing without it.",
             exc_info=True,
@@ -462,6 +466,7 @@ async def send_conversation_message(
         )
 
     try:
+        log_process_memory("ltm_capture_started")
         capture_service = get_long_term_memory_capture_service(service)
 
         capture_messages = [
@@ -476,8 +481,10 @@ async def send_conversation_message(
             user_id=user_id,
             messages=capture_messages,
         )
+        log_process_memory("ltm_capture_completed")
 
     except Exception:
+        log_process_memory("ltm_capture_failed")
         logger.warning(
             "Automatic long-term memory capture failed; "
             "continuing with the successful chat response.",
